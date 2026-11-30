@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 68" fill="none">
+  <rect x="2" y="6" width="56" height="56" rx="14" fill="#166534"/>
+  <path d="M30 16L43 23.5V38.5L30 46L17 38.5V23.5L30 16Z" stroke="#BBF7D0" stroke-width="2.6" fill="#0F3D21"/>
+  <path d="M30 22C34 26 36 30 34 36C31.5 34.5 28.5 34.5 26 36C24 30 26 26 30 22Z" fill="#4ADE80"/>
+  <circle cx="30" cy="40" r="2.6" fill="#F59E0B"/>
+  <text x="70" y="34" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="22" letter-spacing="0.4" fill="#111827">TÂN ÁNH DƯƠNG</text>
+  <text x="71" y="53" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="11" letter-spacing="1.4" fill="#166534">THAN HOẠT TÍNH · LỌC NƯỚC</text>
+</svg>

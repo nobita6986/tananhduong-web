@@ -1,0 +1,18 @@
+# WordPress secrets & environment files (NEVER commit)
+public/wp-config.php
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary exports & backups
+*.tar.gz
+*.zip
+database/raw.sql
