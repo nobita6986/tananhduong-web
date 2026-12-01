@@ -266,7 +266,7 @@
   const mobileCards = matchMedia('(max-width: 650px)');
   const cardBreakpoints = [1440, 1152, 880].map(w => matchMedia('(min-width: ' + w + 'px)'));
   const cardColumns = () => cardBreakpoints[0].matches ? 5 : cardBreakpoints[1].matches ? 4 : cardBreakpoints[2].matches ? 3 : 2;
-  const cardPageSize = () => mobileCards.matches ? 2 : cardColumns() === 2 ? 4 : cardColumns();
+  const cardPageSize = () => cardColumns() * 2;
   let pageSize = cardPageSize();
   let pageCount = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
 
@@ -434,8 +434,8 @@
     track.replaceChildren();
     const start = Math.min(page * pageSize, Math.max(0, filteredProducts.length - pageSize));
     filteredProducts.slice(start, start + pageSize).forEach(product => {
-      const card = document.createElement('button');
-      card.type = 'button';
+      const card = document.createElement('article');
+      card.tabIndex = 0;
       card.className = 'property-card';
       card.dataset.productId = product.id;
       card.setAttribute('aria-pressed', String(product.id === selectedProduct.id));
@@ -454,7 +454,11 @@
           '<span class="card-location">' + icon('pin') + '<span><b>' + escapeHtml(product.location) + '</b></span></span>' +
           (facts ? '<span class="card-facts">' + facts + '</span>' : '') +
           (highlights ? '<span class="card-highlights">' + highlights + '</span>' : '') +
-          '<span class="card-price-row"><span><span class="card-price">' + escapeHtml(product.priceValue) + '</span><span class="card-unit-price">' + escapeHtml(product.priceUnit) + '</span></span><span class="card-open" aria-hidden="true">↗</span></span>' +
+          '<span class="card-price-row"><span><span class="card-price">' + escapeHtml(product.priceValue) + '</span><span class="card-unit-price">' + escapeHtml(product.priceUnit) + '</span></span></span>' +
+          '<span class="card-actions">' +
+            '<button type="button" class="card-action-btn card-action-overview" data-card-action="overview" aria-label="Xem tổng quan ' + escapeHtml(product.name) + '">Tổng quan</button>' +
+            '<a class="card-action-btn card-action-detail" data-card-action="detail" href="' + escapeHtml(product.permalink || '#') + '" aria-label="Xem chi tiết ' + escapeHtml(product.name) + '">Chi tiết <span aria-hidden="true">↗</span></a>' +
+          '</span>' +
         '</span>';
       track.append(card);
     });
@@ -599,7 +603,7 @@
       const newCards = [...track.children];
       outgoing.append(...oldCards); track.append(outgoing);
       const distance = track.getBoundingClientRect().width + 16;
-      const stagger = 52, exitDur = 480, entryDur = 540, entryStart = exitDur + (oldCards.length - 1) * stagger;
+      const stagger = oldCards.length > 5 ? 24 : 48, exitDur = 380, entryDur = 440, entryStart = exitDur + (oldCards.length - 1) * stagger;
       const slide = (cards, entering) => cards.forEach((card, i) => {
         const order = sign > 0 ? i : cards.length - 1 - i;
         pagingAnimations.push(card.animate([
@@ -618,7 +622,25 @@
     const card = e.target.closest('.property-card');
     if (!card) return;
     const found = filteredProducts.find(p => p.id === card.dataset.productId);
-    if (found) selectProduct(found, false, true);
+    if (!found) return;
+    const actionEl = e.target.closest('[data-card-action]');
+    if (actionEl) {
+      if (actionEl.dataset.cardAction === 'overview') {
+        e.preventDefault();
+        e.stopPropagation();
+        selectProduct(found, false, false);
+        openDetails(0);
+      }
+      return;
+    }
+    selectProduct(found, false, true);
+  });
+  track.addEventListener('keydown', e => {
+    if (e.target.classList.contains('property-card') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      const found = filteredProducts.find(p => p.id === e.target.dataset.productId);
+      if (found) selectProduct(found, false, true);
+    }
   });
 
   function renderPager() {

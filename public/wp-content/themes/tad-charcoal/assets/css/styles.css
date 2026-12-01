@@ -6241,3 +6241,73 @@ body.admin-bar .menu-toggle {
     display: none !important;
   }
 }
+
+/* =====================================================================
+   TAD Charcoal v1.8.5 — Card Dual Action Buttons (Tổng quan & Chi tiết)
+   ===================================================================== */
+.listing-track .property-card {
+  cursor: pointer;
+}
+.card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 9px;
+  width: 100%;
+}
+.card-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.card-action-overview {
+  background: var(--skin-tint);
+  color: var(--primary);
+  border: 1px solid var(--skin-border-soft);
+}
+.card-action-overview:hover {
+  background: var(--skin-tint-strong);
+  border-color: var(--primary);
+  color: var(--navy);
+}
+.card-action-detail {
+  background: var(--primary);
+  color: #fff;
+  border: 1px solid var(--primary);
+}
+.card-action-detail:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.card-action-btn:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .card-actions {
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .card-action-btn {
+    min-height: 30px;
+    padding: 5px 4px;
+    font-size: 10.5px;
+    border-radius: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .card-action-btn {
+    font-size: 10px;
+    padding: 5px 3px;
+  }
+}

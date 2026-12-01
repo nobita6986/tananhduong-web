@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAD_THEME_VER', '1.8.4');
+define('TAD_THEME_VER', '1.8.5');
 
 /* =========================================================================
  * 1. Theme Setup & Assets
