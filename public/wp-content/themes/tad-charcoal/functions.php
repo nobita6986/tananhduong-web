@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAD_THEME_VER', '1.8.5');
+define('TAD_THEME_VER', '1.8.6');
 
 /* =========================================================================
  * 1. Theme Setup & Assets
@@ -502,7 +502,7 @@ function tad_get_products_for_frontend(): array
     $query = new WP_Query([
         'post_type'      => 'tad_product',
         'post_status'    => 'publish',
-        'posts_per_page' => 60,
+        'posts_per_page' => -1,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
     ]);
 
@@ -513,6 +513,7 @@ function tad_get_products_for_frontend(): array
             ? html_entity_decode($terms[0]->name, ENT_QUOTES | ENT_HTML5, 'UTF-8')
             : 'Than hoạt tính';
         $cat_slug = (!is_wp_error($terms) && !empty($terms)) ? $terms[0]->slug : 'khac';
+        $cat_slugs = (!is_wp_error($terms) && !empty($terms)) ? array_values(array_map(fn ($t) => $t->slug, $terms)) : ['khac'];
 
         $photos = [];
         $gallery = get_post_meta($post->ID, '_tad_gallery', true);
@@ -582,6 +583,7 @@ function tad_get_products_for_frontend(): array
             'name'        => html_entity_decode($post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'category'    => $cat_name,
             'categorySlug'=> $cat_slug,
+            'categorySlugs'=> $cat_slugs,
             'priceValue'  => $price_val,
             'priceUnit'   => $price_unit,
             'description' => $desc,

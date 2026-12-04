@@ -392,7 +392,7 @@
         filteredProducts = allProducts.slice();
       }
     } else {
-      filteredProducts = allProducts.filter(p => p.categorySlug === slug);
+      filteredProducts = allProducts.filter(p => Array.isArray(p.categorySlugs) ? p.categorySlugs.includes(slug) : p.categorySlug === slug);
     }
     if (!filteredProducts.length) filteredProducts = allProducts.slice();
     resetPaging();
