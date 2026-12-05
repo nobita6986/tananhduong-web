@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAD_THEME_VER', '1.8.6');
+define('TAD_THEME_VER', '1.8.9');
 
 /* =========================================================================
  * 1. Theme Setup & Assets
@@ -646,6 +646,7 @@ function tad_official_categories(): array
         'vat-lieu-loc-nuoc'             => 'Vật liệu lọc nước',
         'gio-than-hoat-tinh'            => 'Giỏ than hoạt tính',
         'than-hoat-tinh-tre-khu-mui'    => 'Than hoạt tính tre khử mùi',
+        'tui-khu-mui-than-hoat-tinh'    => 'Túi khử mùi than hoạt tính',
         'da-nuong-thit'                 => 'Đá nướng thịt',
         'than-nuong-khong-khoi'         => 'Than nướng không khói',
         'than-cui-khong-khoi'           => 'Than củi không khói',

@@ -35,8 +35,8 @@ $news_query = new WP_Query([
       <div class="circle-outline" aria-hidden="true"></div>
       <div class="property-wheel" id="wheel"></div>
       <div class="wheel-labels">
-        <button class="curved-room-label" type="button" data-rim-room="2"><span class="curved-room-text" data-room-label="2" aria-hidden="true">ỨNG DỤNG</span></button>
-        <button class="curved-room-label" type="button" data-rim-room="0"><span class="curved-room-text" data-room-label="0" aria-hidden="true">SẢN PHẨM</span></button>
+        <button class="curved-room-label" type="button" data-rim-room="2"><span class="curved-room-text" data-room-label="2" aria-hidden="true">TÂN ÁNH DƯƠNG</span></button>
+        <button class="curved-room-label" type="button" data-rim-room="0"><span class="curved-room-text" data-room-label="0" aria-hidden="true">CHÍNH HÃNG</span></button>
       </div>
       <button class="price-hub" id="price-hub" type="button" aria-label="Xem chi tiết sản phẩm đang chọn">
         <span class="hub-content">
@@ -61,7 +61,7 @@ $news_query = new WP_Query([
       </button>
     </div>
     <section class="details" id="details" aria-label="Thông tin sản phẩm đang chọn" aria-live="polite" aria-atomic="true">
-      <button class="center-room-label" id="center-room-label" type="button" aria-label="Mở ảnh chi tiết"><span data-room-label="1">CẬN CẢNH</span></button>
+      <button class="center-room-label" id="center-room-label" type="button" aria-label="Mở ảnh sản phẩm"><span data-room-label="1">TÂN ÁNH DƯƠNG</span></button>
       <div class="eyebrow" id="category">THAN HOẠT TÍNH</div>
       <h2 class="property-title" id="property-name">Sản phẩm Tân Ánh Dương</h2>
       <p class="description" id="description"></p>
