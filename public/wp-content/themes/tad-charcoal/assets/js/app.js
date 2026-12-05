@@ -156,16 +156,13 @@
     const capHeight = detailsRect.height;
     const label = centerRoomLabel.getBoundingClientRect();
     const wheelRect = labelShell.getBoundingClientRect();
-    if (!capWidth || !capHeight || !label.width || !label.height || !wheelRect.width) return;
-    const size = [Math.round(capWidth), Math.round(capHeight), Math.round(label.width), Math.round(label.height), Math.round(wheelRect.width), Math.round(wheelRect.top - detailsRect.top)].join(',');
+    if (!capWidth || !capHeight || !wheelRect.width) return;
+    const hasLabel = label.width > 0 && label.height > 0;
+    const size = [Math.round(capWidth), Math.round(capHeight), hasLabel ? Math.round(label.width) : 0, hasLabel ? Math.round(label.height) : 0, Math.round(wheelRect.width), Math.round(wheelRect.top - detailsRect.top)].join(',');
     if (size === roomNotchSize) return;
     roomNotchSize = size;
-    const width = label.width + 20, height = label.height + 20;
-    const outline = 'M0 0H' + capWidth + 'V' + capHeight + 'H0Z';
-    const notch = capsulePath((capWidth - width) / 2, -height / 2, width, height);
-    details.style.setProperty('--room-label-notch', 'path(evenodd,"' + outline + notch + '")');
 
-    // Draw exact 1px skin-colored border along arch + center notch, clipped strictly to circular wheel
+    // Draw exact 1px skin-colored border along arch (+ center notch if label visible), clipped strictly to circular wheel
     let svg = details.querySelector('.arch-border-svg');
     if (!svg) {
       svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -174,19 +171,34 @@
       details.prepend(svg);
     }
     const svgH = Math.max(180, Math.ceil(capRadius + 24));
-    const nx1 = (capWidth - width) / 2;
-    const nx2 = (capWidth + width) / 2;
-    const nr = height / 2;
-    const R = Math.min(capRadius, Math.max(0, nx1 - 1));
-    const d =
-      'M0.5 ' + R +
-      ' A ' + R + ' ' + R + ' 0 0 1 ' + R + ' 0.5' +
-      ' H ' + nx1 +
-      ' A ' + nr + ' ' + nr + ' 0 0 0 ' + (nx1 + nr) + ' ' + (nr + 0.5) +
-      ' H ' + (nx2 - nr) +
-      ' A ' + nr + ' ' + nr + ' 0 0 0 ' + nx2 + ' 0.5' +
-      ' H ' + (capWidth - R) +
-      ' A ' + R + ' ' + R + ' 0 0 1 ' + (capWidth - 0.5) + ' ' + R;
+    let d;
+    if (hasLabel) {
+      const width = label.width + 20, height = label.height + 20;
+      const outline = 'M0 0H' + capWidth + 'V' + capHeight + 'H0Z';
+      const notch = capsulePath((capWidth - width) / 2, -height / 2, width, height);
+      details.style.setProperty('--room-label-notch', 'path(evenodd,"' + outline + notch + '")');
+      const nx1 = (capWidth - width) / 2;
+      const nx2 = (capWidth + width) / 2;
+      const nr = height / 2;
+      const R = Math.min(capRadius, Math.max(0, nx1 - 1));
+      d =
+        'M0.5 ' + R +
+        ' A ' + R + ' ' + R + ' 0 0 1 ' + R + ' 0.5' +
+        ' H ' + nx1 +
+        ' A ' + nr + ' ' + nr + ' 0 0 0 ' + (nx1 + nr) + ' ' + (nr + 0.5) +
+        ' H ' + (nx2 - nr) +
+        ' A ' + nr + ' ' + nr + ' 0 0 0 ' + nx2 + ' 0.5' +
+        ' H ' + (capWidth - R) +
+        ' A ' + R + ' ' + R + ' 0 0 1 ' + (capWidth - 0.5) + ' ' + R;
+    } else {
+      details.style.removeProperty('--room-label-notch');
+      const R = Math.min(capRadius, capWidth / 2);
+      d =
+        'M0.5 ' + R +
+        ' A ' + R + ' ' + R + ' 0 0 1 ' + R + ' 0.5' +
+        ' H ' + (capWidth - R) +
+        ' A ' + R + ' ' + R + ' 0 0 1 ' + (capWidth - 0.5) + ' ' + R;
+    }
     const cx = capWidth / 2;
     const cy = (wheelRect.top + wheelRect.height / 2) - detailsRect.top;
     const cr = (wheelRect.width / 2) + 0.5;
@@ -217,15 +229,18 @@
     const bandWidth = mobile ? 23 : Math.max(28, Math.min(32, diameter * 0.025));
     const bands = [];
     wheelLabels.querySelectorAll('.curved-room-label').forEach(button => {
-      const angle = button.dataset.rimRoom === '2' ? 142 : 38;
+      const isLeft = button.dataset.rimRoom === '2';
+      const angle = isLeft ? 142 : 38;
       const textEl = button.querySelector('[data-room-label]');
-      const value = textEl.textContent || '';
-      button.setAttribute('aria-label', 'Mở ảnh ' + value.toLocaleLowerCase('vi-VN'));
+      const value = isLeft ? 'TÂN ÁNH DƯƠNG' : 'CHÍNH HÃNG';
+      button.setAttribute('aria-label', 'Mở ảnh sản phẩm — ' + value.toLocaleLowerCase('vi-VN'));
       const textStyle = getComputedStyle(textEl);
       labelMeasure.font = textStyle.fontWeight + ' ' + textStyle.fontSize + ' ' + textStyle.fontFamily;
       const letters = Array.from(value), widths = letters.map(l => labelMeasure.measureText(l).width);
       const textWidth = widths.reduce((sum, w) => sum + w, 0);
-      const halfSpan = mobile ? Math.max(0, (textWidth + 18 - bandWidth) / 2) / radius * 180 / Math.PI : Math.min(18, Math.max(50, textWidth / 2 + 16) / radius * 180 / Math.PI);
+      const halfSpan = mobile
+        ? Math.max(6, (textWidth + 18 - bandWidth) / 2 / radius * 180 / Math.PI)
+        : Math.min(18, Math.max(54, textWidth / 2 + 18) / radius * 180 / Math.PI);
       bands.push({ angle, halfSpan });
       button.style.clipPath = 'path("' + roomBandPath(diameter, angle, halfSpan, bandWidth / 2) + '")';
       let offset = -textWidth / 2;
@@ -299,15 +314,13 @@
   }));
 
   function updateRoomLabels(product) {
-    const hero = product.heroPhotos || product.photos;
-    document.querySelectorAll('[data-room-label]').forEach(el => {
-      const idx = Number(el.dataset.roomLabel);
-      const lbl = hero[idx]?.label || ('Góc ' + (idx + 1));
-      el.textContent = lbl.toLocaleUpperCase('vi-VN');
-    });
-    const midLabel = hero[1]?.label || 'Chi tiết';
-    centerRoomLabel.setAttribute('aria-label', 'Mở ảnh ' + midLabel.toLocaleLowerCase('vi-VN'));
+    const centerSpan = centerRoomLabel.querySelector('[data-room-label]');
+    if (centerSpan) {
+      centerSpan.textContent = (product.name || 'Tân Ánh Dương').toLocaleUpperCase('vi-VN');
+    }
+    centerRoomLabel.setAttribute('aria-label', 'Mở ảnh ' + (product.name || 'sản phẩm'));
     sizeRoomLabels();
+    updateRoomNotch();
   }
 
   function getWedges() {
@@ -677,7 +690,7 @@
     const img = document.getElementById('modal-image');
     img.src = photos[photo].src;
     img.alt = photos[photo].label + ' — ' + selectedProduct.name;
-    document.getElementById('modal-room').textContent = String(photo + 1).padStart(2, '0') + ' / ' + String(count).padStart(2, '0') + ' · ' + photos[photo].label;
+    document.getElementById('modal-room').textContent = String(photo + 1).padStart(2, '0') + ' / ' + String(count).padStart(2, '0');
     document.querySelectorAll('[data-thumbnail]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.thumbnail) === photo)));
   }
 
@@ -737,7 +750,8 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.thumbnail = String(i);
-      btn.innerHTML = '<img src="' + escapeHtml(ph.src) + '" alt="" width="160" height="90"><span>' + escapeHtml(ph.label) + '</span>';
+      btn.setAttribute('aria-label', 'Ảnh ' + (i + 1));
+      btn.innerHTML = '<img src="' + escapeHtml(ph.src) + '" alt="" width="160" height="90">';
       btn.addEventListener('click', () => updatePhoto(i));
       return btn;
     }));

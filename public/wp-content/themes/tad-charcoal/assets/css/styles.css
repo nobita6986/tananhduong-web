@@ -6311,3 +6311,27 @@ body.admin-bar .menu-toggle {
     padding: 5px 3px;
   }
 }
+
+/* =====================================================================
+   TAD Charcoal v1.8.9 — Center Pill Product Name, Clean Rim Labels
+   ===================================================================== */
+.tad-sp-caption {
+  display: none !important;
+}
+.center-room-label {
+  max-width: min(360px, 76vw);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.center-room-label > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .center-room-label {
+    max-width: min(220px, 64vw);
+  }
+}

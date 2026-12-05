@@ -124,7 +124,6 @@ $zalo_url      = tad_opt('zalo_url', 'https://zalo.me/' . $phone_raw);
         <div class="tad-sp-gallery">
           <div class="tad-sp-stage">
             <img id="tad-sp-main-img" src="<?php echo esc_url($gallery_items[0]['src']); ?>" alt="<?php echo esc_attr(get_the_title()); ?>">
-            <span class="tad-sp-caption" id="tad-sp-caption"><?php echo esc_html($gallery_items[0]['label']); ?></span>
           </div>
           <div class="tad-sp-thumbs" role="tablist" aria-label="Chọn ảnh sản phẩm">
             <?php foreach ($gallery_items as $gi => $gitem): ?>
