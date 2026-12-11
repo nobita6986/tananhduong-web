@@ -640,13 +640,14 @@ function tad_official_categories(): array
 {
     return [
         'giam-tre-sinh-hoc'             => 'Giấm tre sinh học',
-        'dem-than-hoat-tinh-tre'        => 'Đệm than hoạt tính tre',
+        'dem-than-tre-hoat-tinh'        => 'Đệm than tre hoạt tính',
         'goi-than-hoat-tinh'            => 'Gối than hoạt tính',
         'he-thong-loc-nuoc-dau-nguon'   => 'Hệ thống lọc nước đầu nguồn',
         'vat-lieu-loc-nuoc'             => 'Vật liệu lọc nước',
         'gio-than-hoat-tinh'            => 'Giỏ than hoạt tính',
         'than-hoat-tinh-tre-khu-mui'    => 'Than hoạt tính tre khử mùi',
         'tui-khu-mui-than-hoat-tinh'    => 'Túi khử mùi than hoạt tính',
+        'than-hoat-tinh-xu-ly-khi-thai'  => 'Than hoạt tính xử lý khí thải',
         'da-nuong-thit'                 => 'Đá nướng thịt',
         'than-nuong-khong-khoi'         => 'Than nướng không khói',
         'than-cui-khong-khoi'           => 'Than củi không khói',
