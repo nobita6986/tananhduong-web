@@ -6386,3 +6386,32 @@ body.admin-bar .menu-toggle {
   margin-top: 28px;
   padding-bottom: 28px;
 }
+
+/* =====================================================================
+   TAD Charcoal v1.9.2 — Distinct & Hover-Responsive Article Prose Links
+   ===================================================================== */
+.tad-article-prose a:not(.wp-block-button__link),
+.wp-article-content a:not(.wp-block-button__link) {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--skin-border-soft);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease, background-color 0.16s ease;
+}
+.tad-article-prose a:not(.wp-block-button__link) strong,
+.tad-article-prose a:not(.wp-block-button__link) b,
+.wp-article-content a:not(.wp-block-button__link) strong,
+.wp-article-content a:not(.wp-block-button__link) b {
+  color: inherit;
+}
+.tad-article-prose a:not(.wp-block-button__link):hover,
+.tad-article-prose a:not(.wp-block-button__link):focus-visible,
+.wp-article-content a:not(.wp-block-button__link):hover,
+.wp-article-content a:not(.wp-block-button__link):focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+  background-color: var(--skin-tint);
+  border-radius: 4px;
+}
