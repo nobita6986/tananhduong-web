@@ -6335,3 +6335,54 @@ body.admin-bar .menu-toggle {
     max-width: min(220px, 64vw);
   }
 }
+
+/* =====================================================================
+   TAD Charcoal v1.9.0 — Dedicated Product Category Archive Pages
+   ===================================================================== */
+.tad-cat-shell {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.tad-cat-hero {
+  margin-bottom: 24px;
+}
+.tad-cat-sub {
+  max-width: 780px;
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.tad-cat-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.tad-cat-filters {
+  margin-bottom: 22px;
+}
+.tad-cat-grid {
+  padding-bottom: 12px;
+}
+.tad-cat-card > .card-media,
+.tad-cat-card > .card-body {
+  min-width: 0;
+}
+.tad-cat-card .card-name:hover {
+  color: var(--primary);
+}
+.tad-cat-empty {
+  padding: 36px 20px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+}
+.tad-cat-cta-wrap {
+  margin-top: 28px;
+  padding-bottom: 28px;
+}

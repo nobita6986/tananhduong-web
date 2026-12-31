@@ -256,8 +256,11 @@ $zalo_url      = tad_opt('zalo_url', 'https://zalo.me/' . $phone_raw);
         <div class="tad-aside-card">
           <h3 class="tad-aside-title">Danh mục chính</h3>
           <div class="tad-aside-cats">
-            <?php foreach ($product_cats as $pcat): ?>
-              <a href="<?php echo esc_url(home_url('/#san-pham')); ?>">
+            <?php foreach ($product_cats as $pcat):
+                $pcat_link = get_term_link($pcat);
+                $pcat_url  = !is_wp_error($pcat_link) ? set_url_scheme($pcat_link, 'https') : home_url('/#san-pham');
+            ?>
+              <a href="<?php echo esc_url($pcat_url); ?>" target="_blank" rel="noopener noreferrer">
                 <span><?php echo esc_html($pcat->name); ?></span>
                 <b><?php echo esc_html((string) $pcat->count); ?></b>
               </a>

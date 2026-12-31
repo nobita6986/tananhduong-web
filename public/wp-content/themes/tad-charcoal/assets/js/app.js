@@ -429,11 +429,19 @@
     }
     cats.push(...(site.categories || []));
     filterWrap.replaceChildren(...cats.map(cat => {
+      if (cat.slug !== 'all' && cat.slug !== 'saved' && cat.url) {
+        const link = document.createElement('a');
+        link.className = 'cat-pill';
+        link.href = cat.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = '<span>' + escapeHtml(cat.name) + '</span><span class="cat-count">(' + cat.count + ')</span>';
+        return link;
+      }
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cat-pill' + (cat.slug === 'saved' ? ' cat-pill-saved' : '') + (activeCategory === cat.slug ? ' is-active' : '');
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(activeCategory === cat.slug));
+      btn.setAttribute('aria-pressed', String(activeCategory === cat.slug));
       btn.innerHTML = '<span>' + escapeHtml(cat.name) + '</span><span class="cat-count">(' + cat.count + ')</span>';
       btn.addEventListener('click', () => {
         if (activeCategory === cat.slug) return;

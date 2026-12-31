@@ -1,18 +1,25 @@
 <?php
 if (!defined('ABSPATH')) exit;
 get_header();
+
+$archive_heading = 'Tin tức & Kiến thức';
+if (is_category() || is_tag() || is_tax()) {
+    $archive_heading = single_term_title('', false) ?: $archive_heading;
+} elseif (is_archive()) {
+    $archive_heading = wp_strip_all_tags(get_the_archive_title()) ?: $archive_heading;
+}
 ?>
 <main class="wp-page-shell" id="top">
   <nav class="wp-breadcrumb" aria-label="Đường dẫn">
     <a href="<?php echo esc_url(home_url('/')); ?>">Trang chủ</a>
     <span>/</span>
-    <span><?php echo esc_html(is_archive() ? get_the_archive_title() : 'Tin tức & Kiến thức'); ?></span>
+    <span><?php echo esc_html($archive_heading); ?></span>
   </nav>
 
   <div class="news-head" style="margin-bottom:24px">
     <div>
       <p class="news-eyebrow">TÂN ÁNH DƯƠNG</p>
-      <h1><?php echo wp_kses_post(is_archive() ? get_the_archive_title() : 'Tin tức &amp; Kiến thức'); ?></h1>
+      <h1><?php echo esc_html($archive_heading); ?></h1>
     </div>
   </div>
 

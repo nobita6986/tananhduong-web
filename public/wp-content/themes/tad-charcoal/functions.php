@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAD_THEME_VER', '1.8.9');
+define('TAD_THEME_VER', '1.9.1');
 
 /* =========================================================================
  * 1. Theme Setup & Assets
@@ -612,10 +612,12 @@ function tad_get_frontend_payload(): array
     $categories = [];
     if (!is_wp_error($terms)) {
         foreach ($terms as $term) {
+            $tlink = get_term_link($term);
             $categories[] = [
                 'slug'  => $term->slug,
                 'name'  => html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 'count' => (int) $term->count,
+                'url'   => !is_wp_error($tlink) ? set_url_scheme($tlink, 'https') : '',
             ];
         }
     }
@@ -632,6 +634,16 @@ function tad_get_frontend_payload(): array
         'products'   => tad_get_products_for_frontend(),
     ];
 }
+
+add_action('pre_get_posts', function (WP_Query $query): void {
+    if (is_admin() || !$query->is_main_query()) {
+        return;
+    }
+    if ($query->is_tax('tad_product_cat') || $query->is_post_type_archive('tad_product')) {
+        $query->set('posts_per_page', 20);
+        $query->set('orderby', ['menu_order' => 'ASC', 'date' => 'DESC']);
+    }
+});
 
 /* =========================================================================
  * 7. Official 17 Product Categories (from congtythanhoattinh.org) & Seeding
@@ -981,27 +993,106 @@ add_action('after_switch_theme', 'tad_seed_initial_content');
  * 9. Built-in Technical SEO: Meta Description, Canonical, Open Graph & JSON-LD
  *    (Auto-yields if Yoast SEO or Rank Math is ever activated later)
  * ========================================================================= */
+add_action('wp', function (): void {
+    if (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION')) {
+        remove_action('wp_head', 'rel_canonical');
+    }
+});
+
+function tad_og_image_from_attachment(int $att_id): ?array
+{
+    if ($att_id <= 0) {
+        return null;
+    }
+    $src = wp_get_attachment_image_src($att_id, 'large');
+    if (!is_array($src) || empty($src[0])) {
+        return null;
+    }
+    $mime = get_post_mime_type($att_id) ?: '';
+    return [
+        'url'    => set_url_scheme((string) $src[0], 'https'),
+        'width'  => isset($src[1]) ? (int) $src[1] : 0,
+        'height' => isset($src[2]) ? (int) $src[2] : 0,
+        'mime'   => is_string($mime) ? $mime : '',
+    ];
+}
+
+function tad_og_image_from_post(int $post_id): ?array
+{
+    $thumb_id = (int) get_post_thumbnail_id($post_id);
+    if ($thumb_id > 0) {
+        $img = tad_og_image_from_attachment($thumb_id);
+        if ($img) {
+            return $img;
+        }
+    }
+
+    $gallery = get_post_meta($post_id, '_tad_gallery', true);
+    if (is_array($gallery) && !empty($gallery)) {
+        foreach ($gallery as $g) {
+            $gid = !empty($g['id']) ? (int) $g['id'] : 0;
+            if ($gid > 0) {
+                $img = tad_og_image_from_attachment($gid);
+                if ($img) {
+                    return $img;
+                }
+            }
+            if (!empty($g['url'])) {
+                return [
+                    'url'    => set_url_scheme((string) $g['url'], 'https'),
+                    'width'  => 0,
+                    'height' => 0,
+                    'mime'   => '',
+                ];
+            }
+        }
+    }
+
+    $post = get_post($post_id);
+    if ($post instanceof WP_Post && $post->post_content !== '') {
+        if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $post->post_content, $m) && !empty($m[1])) {
+            return [
+                'url'    => set_url_scheme(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'https'),
+                'width'  => 0,
+                'height' => 0,
+                'mime'   => '',
+            ];
+        }
+    }
+
+    return null;
+}
+
 add_action('wp_head', function (): void {
     if (defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) {
         return;
     }
 
-    $site_name = 'CTCP TMDV & XNK Tân Ánh Dương';
-    $home_url  = set_url_scheme(home_url('/'), 'https');
-    $logo_url  = tad_brand_logo_url();
-    $default_img = set_url_scheme(tad_asset_url('images/hero-renders/tad-p01.jpg'), 'https');
+    $site_name   = 'CTCP TMDV & XNK Tân Ánh Dương';
+    $home_url    = set_url_scheme(home_url('/'), 'https');
+    $logo_url    = tad_brand_logo_url();
+    $default_rel = 'images/hero-renders/tad-p01.jpg';
+    $default_abs = get_template_directory() . '/assets/' . $default_rel;
+    $def_dims    = is_file($default_abs) ? @getimagesize($default_abs) : false;
+    $og_img      = [
+        'url'    => set_url_scheme(tad_asset_url($default_rel), 'https'),
+        'width'  => is_array($def_dims) ? (int) $def_dims[0] : 0,
+        'height' => is_array($def_dims) ? (int) $def_dims[1] : 0,
+        'mime'   => is_array($def_dims) && !empty($def_dims['mime']) ? (string) $def_dims['mime'] : 'image/jpeg',
+    ];
 
-    $title = wp_get_document_title();
-    $desc  = 'CTCP TMDV & XNK Tân Ánh Dương (MST 0104033225) — Tổng kho than hoạt tính tre, vật liệu lọc nước, hệ thống lọc đầu nguồn, than nướng không khói và gối than hoạt tính. Giao hàng 63 tỉnh.';
-    $url   = $home_url;
-    $type  = 'website';
-    $image = $default_img;
+    $title   = wp_get_document_title();
+    $desc    = 'CTCP TMDV & XNK Tân Ánh Dương (MST 0104033225) — Tổng kho than hoạt tính tre, vật liệu lọc nước, hệ thống lọc đầu nguồn, than nướng không khói và gối than hoạt tính. Giao hàng 63 tỉnh.';
+    $url     = $home_url;
+    $type    = 'website';
+    $img_alt = $title;
 
     if (is_singular()) {
         $post = get_queried_object();
         if ($post instanceof WP_Post) {
-            $url  = set_url_scheme(get_permalink($post->ID), 'https');
-            $type = ($post->post_type === 'tad_product') ? 'product' : 'article';
+            $url     = set_url_scheme(get_permalink($post->ID), 'https');
+            $type    = ($post->post_type === 'tad_product') ? 'product' : 'article';
+            $img_alt = get_the_title($post->ID);
             $raw_desc = trim((string) $post->post_excerpt);
             if ($raw_desc === '') {
                 $raw_desc = wp_trim_words(wp_strip_all_tags((string) $post->post_content), 28, '…');
@@ -1009,9 +1100,9 @@ add_action('wp_head', function (): void {
             if ($raw_desc !== '') {
                 $desc = $raw_desc;
             }
-            $thumb = get_the_post_thumbnail_url($post->ID, 'large');
-            if ($thumb) {
-                $image = set_url_scheme($thumb, 'https');
+            $post_img = tad_og_image_from_post($post->ID);
+            if ($post_img) {
+                $og_img = $post_img;
             }
         }
     } elseif (is_category() || is_tax()) {
@@ -1021,14 +1112,39 @@ add_action('wp_head', function (): void {
             if (!is_wp_error($tlink)) {
                 $url = set_url_scheme($tlink, 'https');
             }
+            $term_name = html_entity_decode((string) $term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $img_alt   = $term_name;
+            $is_prod_tax = is_tax('tad_product_cat');
             if (!empty($term->description)) {
                 $desc = wp_strip_all_tags((string) $term->description);
+            } elseif ($is_prod_tax) {
+                $desc = 'Danh mục ' . $term_name . ' chính hãng tại CTCP TMDV & XNK Tân Ánh Dương — báo giá sỉ & lẻ toàn quốc.';
             } else {
-                $desc = 'Danh mục ' . $term->name . ' chính hãng tại CTCP TMDV & XNK Tân Ánh Dương — báo giá sỉ & lẻ toàn quốc.';
+                $desc = 'Tổng hợp bài viết chuyên mục ' . $term_name . ' tại CTCP TMDV & XNK Tân Ánh Dương — kiến thức than hoạt tính, vật liệu lọc nước và xử lý khí thải.';
+            }
+
+            $latest_in_term = get_posts([
+                'post_type'      => $is_prod_tax ? 'tad_product' : 'post',
+                'post_status'    => 'publish',
+                'posts_per_page' => 1,
+                'orderby'        => $is_prod_tax ? ['menu_order' => 'ASC', 'date' => 'DESC'] : 'date',
+                'order'          => 'DESC',
+                'tax_query'      => [[
+                    'taxonomy' => $term->taxonomy,
+                    'field'    => 'term_id',
+                    'terms'    => (int) $term->term_id,
+                ]],
+            ]);
+            if (!empty($latest_in_term)) {
+                $term_img = tad_og_image_from_post((int) $latest_in_term[0]->ID);
+                if ($term_img) {
+                    $og_img = $term_img;
+                }
             }
         }
     }
 
+    $image = $og_img['url'];
     $desc = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags($desc)));
     if (mb_strlen($desc, 'UTF-8') > 160) {
         $desc = mb_substr($desc, 0, 157, 'UTF-8') . '…';
@@ -1044,10 +1160,20 @@ add_action('wp_head', function (): void {
     echo '<meta property="og:description" content="' . esc_attr($desc) . '">' . "\n";
     echo '<meta property="og:url" content="' . esc_url($url) . '">' . "\n";
     echo '<meta property="og:image" content="' . esc_url($image) . '">' . "\n";
+    echo '<meta property="og:image:secure_url" content="' . esc_url($image) . '">' . "\n";
+    if (!empty($og_img['width']) && !empty($og_img['height'])) {
+        echo '<meta property="og:image:width" content="' . esc_attr((string) $og_img['width']) . '">' . "\n";
+        echo '<meta property="og:image:height" content="' . esc_attr((string) $og_img['height']) . '">' . "\n";
+    }
+    if (!empty($og_img['mime'])) {
+        echo '<meta property="og:image:type" content="' . esc_attr($og_img['mime']) . '">' . "\n";
+    }
+    echo '<meta property="og:image:alt" content="' . esc_attr($img_alt) . '">' . "\n";
     echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
     echo '<meta name="twitter:title" content="' . esc_attr($title) . '">' . "\n";
     echo '<meta name="twitter:description" content="' . esc_attr($desc) . '">' . "\n";
     echo '<meta name="twitter:image" content="' . esc_url($image) . '">' . "\n";
+    echo '<meta name="twitter:image:alt" content="' . esc_attr($img_alt) . '">' . "\n";
 
     // Structured Data (Schema.org JSON-LD)
     $graph = [

@@ -116,7 +116,7 @@ $news_query = new WP_Query([
   <section class="listing-section" id="san-pham" aria-label="Danh mục sản phẩm">
     <span class="listing-counter" id="counter" aria-live="polite" hidden>TRANG 01 / 01</span>
 
-    <div class="category-filters" id="category-filters" role="tablist" aria-label="Lọc theo danh mục sản phẩm"></div>
+    <div class="category-filters" id="category-filters" aria-label="Danh mục sản phẩm"></div>
 
     <div class="carousel">
       <button class="arrow-button" id="previous" type="button" aria-label="Trang sản phẩm trước">
@@ -139,9 +139,18 @@ $news_query = new WP_Query([
             <h2 id="news-heading">Tin tức &amp; Kiến thức than hoạt tính</h2>
           </div>
           <?php
-          $first_cat = get_categories(['hide_empty' => true, 'number' => 1]);
-          if (!empty($first_cat)): ?>
-            <a class="news-all-link" href="<?php echo esc_url(get_category_link($first_cat[0]->term_id)); ?>">Xem tất cả bài viết ↗</a>
+          $news_cat = get_category_by_slug('tin-tuc-kien-thuc');
+          if (!$news_cat || (int) $news_cat->count === 0) {
+              $top_cats = array_values(get_categories([
+                  'hide_empty' => true,
+                  'orderby'    => 'count',
+                  'order'      => 'DESC',
+                  'number'     => 1,
+              ]));
+              $news_cat = $top_cats[0] ?? null;
+          }
+          if ($news_cat && !is_wp_error($news_cat)): ?>
+            <a class="news-all-link" href="<?php echo esc_url(get_category_link($news_cat->term_id)); ?>">Xem tất cả bài viết ↗</a>
           <?php endif; ?>
         </div>
 
